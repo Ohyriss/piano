@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3E6BB4">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
 <title>Accords sans réfléchir</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxyZWN0IHg9IjIiIHk9IjIiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcng9IjEzIiBmaWxsPSIjM0U2QkI0Ii8+CjxyZWN0IHg9IjkiIHk9IjE0IiB3aWR0aD0iNDYiIGhlaWdodD0iMzgiIHJ4PSI0IiBmaWxsPSIjZmZmIi8+CjxnIHN0cm9rZT0iI0FFQjdDNCIgc3Ryb2tlLXdpZHRoPSIxLjYiPjxsaW5lIHgxPSIxOC4yIiB5MT0iMTQiIHgyPSIxOC4yIiB5Mj0iNTIiLz48bGluZSB4MT0iMjcuNCIgeTE9IjE0IiB4Mj0iMjcuNCIgeTI9IjUyIi8+PGxpbmUgeDE9IjM2LjYiIHkxPSIxNCIgeDI9IjM2LjYiIHkyPSI1MiIvPjxsaW5lIHgxPSI0NS44IiB5MT0iMTQiIHgyPSI0NS44IiB5Mj0iNTIiLz48L2c+CjxnIGZpbGw9IiMxODIwMkUiPjxyZWN0IHg9IjE0LjYiIHk9IjE0IiB3aWR0aD0iNy4yIiBoZWlnaHQ9IjIyIiByeD0iMS41Ii8+PHJlY3QgeD0iMjMuOCIgeT0iMTQiIHdpZHRoPSI3LjIiIGhlaWdodD0iMjIiIHJ4PSIxLjUiLz48cmVjdCB4PSI0Mi4yIiB5PSIxNCIgd2lkdGg9IjcuMiIgaGVpZ2h0PSIyMiIgcng9IjEuNSIvPjwvZz4KPC9zdmc+Cg==">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAFhklEQVR4Xu1XTWxUVRT+7s+bGeavQycqGJooLVDrTxCJhqRqEBdGkBjrsDDGGDCRH3XDRmNCnY0ao27U0hhxYYwLx40GcAUkQIiQwMIfTEg0kQJSoLXMtDOdee/da85589pHW1rDj248mZu577xzvnPuPefcd65AhHp7rSwWhSFWoffn2ED5TDr6/lqpLbtotFS8p0H6URtEogkqAEuPtnvrd2u0ir1krFkBa3KwNpS5NhLCQsgRKeQJz298drhv/b6IXQK3olAoya6ugj0wtOcT5SQ3CyFhvAas5c24biI8qWOM57vV/tX5tdtOniyJUqlgRKHwtSqVNvjdW77tT2Ruebk+OuSRh4J/17n6kKywFsFq4um8Hh8d6j/c99QWss3b+8iW3at1IrXfa4y5gNVkX9AbSz8KTRAt4ll+DHiBUJM4gsH8ChliTupZQHg6nnK82thjB3euOyBZQ2IrxcpaS5bZuudbeMZCCAUhNYwFXM9wStAzhOJnz7Ms6xsbzD0LY8AypEsY9J4wCZhsUK5Zskk+P/Hq3njVmJNSxRZbv2E8Y6XnGeRzCV7QyOUyrLXIpNOIxRzUajVUqzUorZFrycIYcoocMNBK8Xp830e5MspGSYbWPXR5HFpLaCmMUDFp/MZvSSnv1iNapmINkwYMrUIkYgqvb1yOB++6DcW3P8Dne76CUgqPdq/Ch+8Vsb7nBVy8NITaeB3vv7MDG3rWY3ikjN9Pn8fK+5ayM89v3IZTR4/D8zxsevE57HhjO479Ooh3v/wJ9YYvtOJ0yJDtIATWCikFRmsu1q5qw+MrFyGbcjB47jTcWgXWreHC+TPw66O4NHgWwtRRLQ9j6MI5ZJIOskkHqYTieWaewp9n/gC8GusOnh1gLMIkbLJBtsLyDhyIFGZrSxzGWN427cQm4q0dBxaCeeCy0pDaYbkwB8J5IBPkDutZMCZhR20R6ck0DoiSiT3kjaHUDkYwD3nNVLeUXFyznC/hfKpewBeMPZUmdmDqTtwMmulInebAv03/OzDrDjRPr8g/IIMTbWLMRJTEc8mENK0KolSv1+G6VLeS575vMF6vQ0iJRqPBYyaq1ep8CJEu6c1GszrQubQD+XwrO7CkYzHP29vvxPnBi1i4cAHaF98R1DXXYGBGKoWuziUY/msEyWQSy5YtuTYHPN+g983teKbnaZQrY3jo/i5orbHv+xIOHf0RnR1taLt9AYPTUc1fPT4fgC92fYQfjv+CbDaFezvbGUurmaM96w4QteZy0Mph4xSCRDyO+bkcci0tV10ZOdQ6P4dsJjXr6nnH5pJwKZaex8cpJRadchRfGlcjkg315qI5HZjM5gDqn2R3ePRe0bBchaY5MP20vnE0E/a0HFBSTHwNaSt5TH57pj1z3s0hE34NCXsqBQ5Qp9R8M1yu80ESfhG1EtTF8LaqoIVkIOKHLSHNiReVIZ1QxtHBRhN2s1DYJs11zjNjVYuKseLW9DzH7j0yIJZ35LFiaZ6dKFddVGoeKlWXd4Z4YzUfl6l/lS4D0px4URnSgXIneCdODWHPkQGQDWo9rbUVss1Lenjb7pITT/d49QpVmqa6zWfjnERBc2KhInXs+T6UlBNJNrUnJCIg0ieHuScsj/NZoCQ8Hc8od3z0m0N96zaEIdgJ4FnqVrWE1UoLXmGk1Y5mELfn8Cd5zYbEWn8yxGG4mxiJmOZuppkuAlL0k7Cku9qhj9fud8fLn8ZSrY6x1jfGeEoKo5WwSoIHzcMh6TnKkwh4EZmoHmERJmHHkq0O2SKbZJuvZr29gb90NdNOcjP1fDfnambparbzYP7YK714C8Ui3w0niO9C3a/tXSOt3ARrHriRl1MIedz4Ztfhvif30aIp3FyA0br8L67nfwNnDvKI0nZz3gAAAABJRU5ErkJggg==">
@@ -50,6 +53,8 @@ body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); 
 [data-q="note"]{--q:var(--note); --q-ink:var(--note-ink)}
 
 .wrap{max-width:980px; margin:0 auto; padding:20px 16px 56px}
+header.top h1{margin-right:auto}
+#fs-btn[hidden]{display:none}
 header.top{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 20px}
 h1{font-family:var(--display); font-weight:800; font-size:1.4rem; letter-spacing:-.01em; margin:0}
 .intro{color:var(--muted); font-size:.92rem; margin:6px 0 14px; max-width:68ch}
@@ -162,6 +167,7 @@ h1{font-family:var(--display); font-weight:800; font-size:1.4rem; letter-spacing
 <div class="wrap">
   <header class="top">
     <h1>Accords sans réfléchir</h1>
+    <button type="button" class="btn small" id="fs-btn" hidden>⛶ Plein écran</button>
     <nav class="seg" aria-label="Exercice">
       <button type="button" data-set="mode" data-val="build">Jouer l’accord</button>
       <button type="button" data-set="mode" data-val="name">Nommer l’accord</button>
@@ -900,6 +906,24 @@ h1{font-family:var(--display); font-weight:800; font-size:1.4rem; letter-spacing
       e.preventDefault(); newRound();
     }
   });
+
+  /* ---------- plein écran ---------- */
+  const fsBtn = $('fs-btn'), root = document.documentElement;
+  const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const fsOk = !!(root.requestFullscreen || root.webkitRequestFullscreen)
+    && !matchMedia('(display-mode: fullscreen)').matches;
+  const fsLabel = () => { fsBtn.textContent = fsOn() ? '✕ Quitter le plein écran' : '⛶ Plein écran'; };
+  if (fsOk) {
+    fsBtn.hidden = false;
+    fsBtn.addEventListener('click', () => {
+      try {
+        if (fsOn()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        else (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+      } catch (e) {}
+    });
+    document.addEventListener('fullscreenchange', fsLabel);
+    document.addEventListener('webkitfullscreenchange', fsLabel);
+  }
 
   $('midi-btn').addEventListener('click', connectMidi);
   buildRoots(); renderSettings(); updateLabels(); renderStats(); renderGrid(); newRound();
