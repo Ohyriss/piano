@@ -129,7 +129,7 @@ h1{font-family:var(--display); font-weight:800; font-size:1.4rem; letter-spacing
 .cell{font:inherit; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:7px 8px 8px; cursor:pointer; color:var(--ink); display:flex; flex-direction:column; gap:1px}
 .cell.off{opacity:.4}
 .cname{font-weight:700; font-size:.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.csub{font-size:.72rem; color:var(--muted); font-variant-numeric:tabular-nums}
+.csub{font-size:.72rem; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .bar{height:5px; border-radius:3px; background:var(--line); overflow:hidden; margin-top:4px}
 .bar i{display:block; height:100%; background:var(--q)}
 .linkbtn{font:inherit; font-size:.85rem; background:none; border:0; color:var(--muted); text-decoration:underline; cursor:pointer; padding:4px 0}
@@ -160,6 +160,48 @@ h1{font-family:var(--display); font-weight:800; font-size:1.4rem; letter-spacing
 #midi-status.midi-on{color:var(--ok)}
 #midi-status.midi-err{color:var(--bad)}
 .kb .press{box-shadow:inset 0 -8px 0 var(--note)}
+
+/* ---------- tablette ---------- */
+body{touch-action:manipulation; -webkit-tap-highlight-color:transparent}
+button{-webkit-user-select:none; user-select:none}
+#help-btn{display:none}
+@media (pointer:coarse){
+  .seg button{min-height:40px}
+  .settings .seg button{min-height:38px; padding:6px 13px}
+  .btn{min-height:44px}
+  .btn.small{min-height:38px}
+  .toggle input{width:22px; height:22px}
+  .bars button{min-height:52px}
+}
+/* Paysage bas (Galaxy Tab S9 FE : 1280×800) : tout l'exercice tient à l'écran */
+@media (orientation:landscape) and (min-width:900px) and (max-height:900px){
+  .wrap{max-width:1260px; padding:10px 16px 40px}
+  header.top{gap:8px 12px}
+  header.top h1{font-size:1.15rem}
+  #help-btn{display:inline-flex; align-items:center}
+  .intro{display:none; margin:6px 0 8px}
+  body.show-intro .intro{display:block}
+  .settings{gap:8px 14px; margin-top:8px}
+  .stage{margin-top:10px; padding:12px 16px 12px}
+  .big{font-size:clamp(3rem, 10vh, 5.2rem)}
+  .sub{margin-top:4px}
+  .steps{margin-top:6px}
+  .kbwrap{margin-top:12px}
+  .kb{height:clamp(170px, 34vh, 290px)}
+  .fb{min-height:2.6em; margin-top:8px}
+  .actions{margin-top:6px}
+  .session{margin-top:12px}
+  /* Morceau : grille à droite du clavier */
+  .stage.song{display:grid; grid-template-columns:minmax(0,1fr) minmax(300px, 34%); column-gap:20px;
+    grid-template-areas:"prompt chart" "kb chart" "fb chart" "actions chart"; align-items:start}
+  .stage.song .prompt{grid-area:prompt}
+  .stage.song .kbwrap{grid-area:kb}
+  .stage.song .fb{grid-area:fb}
+  .stage.song .actions{grid-area:actions}
+  .stage.song .chart{grid-area:chart; margin-top:0; align-self:center}
+  .stage.song .bars{gap:5px}
+  .stage.song .bars button{font-size:1.1rem; padding:7px 2px}
+}
 @media (prefers-reduced-motion: reduce){ *{transition:none !important} }
 </style>
 </head>
@@ -167,6 +209,7 @@ h1{font-family:var(--display); font-weight:800; font-size:1.4rem; letter-spacing
 <div class="wrap">
   <header class="top">
     <h1>Accords sans réfléchir</h1>
+    <button type="button" class="btn small" id="help-btn" aria-expanded="false">Consignes</button>
     <button type="button" class="btn small" id="fs-btn" hidden>⛶ Plein écran</button>
     <nav class="seg" aria-label="Exercice">
       <button type="button" data-set="mode" data-val="build">Jouer l’accord</button>
@@ -222,7 +265,7 @@ h1{font-family:var(--display); font-weight:800; font-size:1.4rem; letter-spacing
       <div class="sub" id="sub">&nbsp;</div>
       <div class="steps" id="steps" hidden></div>
     </div>
-    <div class="kbwrap"><div class="kb" id="kb" role="group" aria-label="Clavier de deux octaves"></div></div>
+    <div class="kbwrap" id="kbwrap"><div class="kb" id="kb" role="group" aria-label="Clavier de deux octaves"></div></div>
     <p class="fb" id="fb" aria-live="polite">&nbsp;</p>
     <div class="chart" id="chart" hidden></div>
     <div class="answer" id="answer" hidden>
@@ -832,7 +875,7 @@ h1{font-family:var(--display); font-weight:800; font-size:1.4rem; letter-spacing
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'cell'; b.dataset.q = c.q; b.dataset.id = c.id;
         if (!active.has(c.id)) b.classList.add('off');
-        let score = 0, sub = 'pas encore vu';
+        let score = 0, sub = 'jamais vu';
         if (s && s.n) {
           const acc = s.ok / s.n;
           const avg = s.ok ? s.ms / s.ok / 1000 : null;
@@ -871,6 +914,7 @@ h1{font-family:var(--display); font-weight:800; font-size:1.4rem; letter-spacing
     if (S.mode !== 'song') $('steps').hidden = true;
     $('g-hint').hidden = S.mode !== 'song';
     $('chart').hidden = S.mode !== 'song';
+    $('stage').classList.toggle('song', S.mode === 'song');
     const mt = MT[S.mode === 'song' ? 'song' : 'other'];
     $('m-title').textContent = mt[0]; $('m-text').textContent = mt[1];
     $('g-blacks').hidden = S.mode !== 'note';
@@ -906,6 +950,24 @@ h1{font-family:var(--display); font-weight:800; font-size:1.4rem; letter-spacing
       e.preventDefault(); newRound();
     }
   });
+
+  /* ---------- consignes repliables (tablette en paysage) ---------- */
+  $('help-btn').addEventListener('click', () => {
+    const on = document.body.classList.toggle('show-intro');
+    $('help-btn').setAttribute('aria-expanded', String(on));
+  });
+
+  /* ---------- écran toujours allumé pendant l'entraînement ---------- */
+  let wakeLock = null;
+  async function keepAwake(){
+    try {
+      if ('wakeLock' in navigator && document.visibilityState === 'visible' && !wakeLock)
+        wakeLock = await navigator.wakeLock.request('screen');
+      if (wakeLock) wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } catch (e) { wakeLock = null; }
+  }
+  document.addEventListener('visibilitychange', keepAwake);
+  ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, keepAwake, { passive:true }));
 
   /* ---------- plein écran ---------- */
   const fsBtn = $('fs-btn'), root = document.documentElement;
