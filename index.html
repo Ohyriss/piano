@@ -157,6 +157,15 @@ h1{font-family:var(--display); font-weight:800; font-size:1.4rem; letter-spacing
 .big .alt{display:block; font-size:.16em; margin:6px 0 0; opacity:.7}
 .lab .alt, .roots .alt{display:block; margin:1px 0 0; font-size:.85em}
 .calt{font-size:.7rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.degans{display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; margin-top:12px}
+.degans[hidden], .degrow[hidden]{display:none}
+.degans button{font:inherit; font-family:var(--display); font-weight:800; font-size:1.2rem; min-height:52px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); cursor:pointer}
+.degans button.ok{background:var(--ok); border-color:var(--ok); color:#fff}
+.degans button.bad{background:var(--bad); border-color:var(--bad); color:#fff}
+.degrow{display:flex; justify-content:center; flex-wrap:wrap; gap:4px; margin-top:8px}
+.degrow span{display:inline-flex; flex-direction:column; align-items:center; min-width:52px; padding:4px 6px; border-radius:8px; background:var(--bg); border:1px solid var(--line); font-size:.85rem; line-height:1.2}
+.degrow b{font-family:var(--display)}
+.degrow span.now{border-color:var(--q); box-shadow:inset 0 0 0 2px var(--q)}
 .btn.small{padding:5px 12px; font-size:.85rem; border-radius:999px}
 #midi-status.midi-on{color:var(--ok)}
 #midi-status.midi-err{color:var(--bad)}
@@ -222,6 +231,11 @@ button{-webkit-user-select:none; user-select:none}
   .fb{min-height:2.6em; margin-top:8px}
   .actions{margin-top:6px}
   .session{margin-top:12px}
+  /* Réponse par boutons (Nommer l'accord, Accord → degré) : clavier plus bas pour tout garder à l'écran */
+  .stage:has(#degans:not([hidden])) .kb, .stage:has(#answer:not([hidden])) .kb{height:clamp(140px, 24vh, 210px)}
+  .degans{margin-top:4px}
+  .degans button{min-height:44px}
+  .answer{margin-top:6px}
   /* Morceau : grille à droite du clavier */
   .stage.song{display:grid; grid-template-columns:minmax(0,1fr) minmax(300px, 34%); column-gap:20px;
     grid-template-areas:"prompt chart" "kb chart" "fb chart" "actions chart"; align-items:start}
@@ -246,6 +260,7 @@ button{-webkit-user-select:none; user-select:none}
       <button type="button" data-set="mode" data-val="prog">Programme</button>
       <button type="button" data-set="mode" data-val="build">Jouer l’accord</button>
       <button type="button" data-set="mode" data-val="name">Nommer l’accord</button>
+      <button type="button" data-set="mode" data-val="deg">Degrés</button>
       <button type="button" data-set="mode" data-val="note">Trouver la note</button>
       <button type="button" data-set="mode" data-val="song">Morceau</button>
     </nav>
@@ -275,10 +290,23 @@ button{-webkit-user-select:none; user-select:none}
         <button type="button" data-set="rhythm" data-val="GD-D-D-D">G/D · D · D · D</button>
       </span>
     </span>
+    <span class="grp" id="g-dir">Sens
+      <span class="seg">
+        <button type="button" data-set="degDir" data-val="play">Degré → accord</button>
+        <button type="button" data-set="degDir" data-val="name">Accord → degré</button>
+      </span>
+    </span>
+    <span class="grp" id="g-key">Tonalité
+      <span class="seg">
+        <button type="button" data-set="degKey" data-val="C">Do majeur</button>
+        <button type="button" data-set="degKey" data-val="all">Toutes majeures</button>
+      </span>
+    </span>
+    <span class="grp" id="g-songsel">Grille <span class="seg" id="songsel"></span></span>
     <span class="grp" id="g-hint">Aide
       <span class="seg">
         <button type="button" data-set="hint" data-val="0">Cachée</button>
-        <button type="button" data-set="hint" data-val="1">Touches visibles</button>
+        <button type="button" data-set="hint" data-val="1">Visible</button>
       </span>
     </span>
     <span class="grp">Notation
@@ -297,10 +325,12 @@ button{-webkit-user-select:none; user-select:none}
       <div class="big" id="big" aria-live="polite">&nbsp;</div>
       <div class="sub" id="sub">&nbsp;</div>
       <div class="steps" id="steps" hidden></div>
+      <div class="degrow" id="degrow" hidden></div>
     </div>
     <div class="kbwrap" id="kbwrap"><div class="kb" id="kb" role="group" aria-label="Clavier de deux octaves"></div></div>
     <p class="fb" id="fb" aria-live="polite">&nbsp;</p>
     <div class="chart" id="chart" hidden></div>
+    <div class="degans" id="degans" role="group" aria-label="Degré" hidden></div>
     <div class="answer" id="answer" hidden>
       <div class="roots" id="roots" role="group" aria-label="Note fondamentale"></div>
       <div class="quals" id="quals" role="group" aria-label="Type d’accord">
@@ -344,7 +374,7 @@ button{-webkit-user-select:none; user-select:none}
   const NB = '\u00A0';
   const STORE = 'accords-sans-reflechir-v1';
 
-  let DB = { settings:{ mode:'prog', quality:'both', notation:'fr', labels:false, sound:true, blacks:'1', rhythm:'GD-D', hint:'0', song:'letitbe' }, stats:{ build:{}, name:{}, note:{}, song:{}, prog:{} }, best:0 };
+  let DB = { settings:{ mode:'prog', quality:'both', notation:'fr', labels:false, sound:true, blacks:'1', rhythm:'GD-D', hint:'0', song:'letitbe', degDir:'play', degKey:'C' }, stats:{ build:{}, name:{}, note:{}, song:{}, prog:{}, deg:{} }, best:0 };
   try {
     const raw = localStorage.getItem(STORE);
     if (raw) {
@@ -381,16 +411,17 @@ button{-webkit-user-select:none; user-select:none}
     }
     return { q, i, rpc, t, notes, pcs: notes.map(n => pcOf(...n)) };
   }
-  const label = c => nn(...c.notes[0]) + (c.q === 'm' ? 'm' : '');
+  const qSuf = c => c.q === 'm' ? 'm' : c.q === 'd' ? '°' : '';
+  const label = c => nn(...c.notes[0]) + qSuf(c);
   // Notation internationale : nom français en tout petit à côté
   const intl = () => S.notation === 'en';
   const nnFr = (l,a) => LET.fr[l] + ACC[a];
   const nnH = (l,a) => intl() ? `${nn(l,a)}<small class="alt">${nnFr(l,a)}</small>` : nn(l,a);
-  const labelFr = c => nnFr(...c.notes[0]) + (c.q === 'm' ? 'm' : '');
+  const labelFr = c => nnFr(...c.notes[0]) + qSuf(c);
   const labelH = c => intl() ? `${label(c)}<small class="alt">${labelFr(c)}</small>` : label(c);
   const pcNameH = pc => spellings(pc).map(s => nnH(...s)).join(' / ');
   const notesTxt = c => c.notes.map(n => nnH(...n)).join(', ');
-  const formula = c => `${nnH(...c.notes[0])} (+${c.t}) ${nnH(...c.notes[1])} (+${7 - c.t}) ${nnH(...c.notes[2])}`;
+  const formula = c => `${nnH(...c.notes[0])} (+${c.t}) ${nnH(...c.notes[1])} (+${c.t2 ?? 7 - c.t}) ${nnH(...c.notes[2])}`;
 
   /* ---------- son ---------- */
   let ac = null;
@@ -475,6 +506,7 @@ button{-webkit-user-select:none; user-select:none}
   const sess = { n:0, ok:0, ms:0, streak:0, tms:0, tc:0 };
 
   function itemsFor(){
+    if (S.mode === 'deg') return ROMAN.map((r, k) => 'd' + k);
     if (S.mode === 'note') {
       let a = [...Array(12).keys()];
       if (S.blacks === '0') a = a.filter(p => LPC.includes(p));
@@ -507,9 +539,48 @@ button{-webkit-user-select:none; user-select:none}
     s.miss = !ok;
     if (s.n > 12) { const f = 12 / s.n; s.n *= f; s.ok *= f; s.ms *= f; }
   }
-  const setQ = q => { $('stage').dataset.q = q; };
+  const setQ = q => { $('stage').dataset.q = q === 'd' ? 'note' : q; };
+
+  /* ---------- tonalités majeures : degrés I à vii° ---------- */
+  const MAJ = [0, 2, 4, 5, 7, 9, 11];
+  const DEG_Q = ['M', 'm', 'm', 'M', 'M', 'm', 'd'];
+  const ROMAN = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'];
+  function keyScale([l, a]){
+    const r = pcOf(l, a);
+    return MAJ.map((iv, k) => { const L = (l + k) % 7; let acc = ((r + iv - LPC[L]) % 12 + 12) % 12; if (acc > 6) acc -= 12; return [L, acc]; });
+  }
+  function degChord(kr, k){
+    const sc = keyScale(kr), notes = [sc[k], sc[(k + 2) % 7], sc[(k + 4) % 7]];
+    const pcs = notes.map(n => pcOf(...n)), d = (x, y) => ((y - x) % 12 + 12) % 12;
+    return { q:DEG_Q[k], notes, pcs, rpc:pcs[0], t:d(pcs[0], pcs[1]), t2:d(pcs[1], pcs[2]), deg:k, key:kr };
+  }
+  const keyNameH = kr => `${nnH(...kr)} majeur`;
+  const degAnswer = () => S.mode === 'deg' && S.degDir === 'name';
+  function renderDegRow(){
+    const el = $('degrow');
+    el.hidden = !(S.mode === 'deg' && S.hint === '1' && cur && cur.key);
+    if (el.hidden) return;
+    el.innerHTML = ROMAN.map((r, k) => `<span class="${k === cur.deg && phase === 'ask' && S.degDir === 'play' ? 'now' : ''}"><b>${r}</b>${labelH(degChord(cur.key, k))}</span>`).join('');
+  }
+  function buildDegAns(){
+    $('degans').innerHTML = ROMAN.map((r, k) => `<button type="button" data-k="${k}">${r}</button>`).join('');
+  }
+  function evalDeg(k, forceFail){
+    if (phase !== 'ask') return;
+    const ms = performance.now() - t0, ok = !forceFail && k === cur.deg;
+    $('degans').querySelectorAll('button').forEach(b => {
+      const j = +b.dataset.k;
+      if (j === cur.deg) b.classList.add('ok'); else if (j === k) b.classList.add('bad');
+    });
+    const rp = rootPos(cur); rp.forEach(x => keyEls[x].classList.add('sel')); play(rp);
+    setQ(cur.q);
+    const sc = keyScale(cur.key).map((n, j) => `${ROMAN[j]}${NB}${labelH(degChord(cur.key, j))}`).join(', ');
+    finish(ok, ms, ok
+      ? `<strong class="good">Oui, ${ROMAN[cur.deg]}.</strong> ${labelH(cur)} est le degré ${ROMAN[cur.deg]} de ${keyNameH(cur.key)}.`
+      : `<strong class="wrong">C’était ${ROMAN[cur.deg]}.</strong> En ${keyNameH(cur.key)}${NB}: ${sc}.`);
+  }
   const clearKeys = () => keyEls.forEach(b => b.classList.remove('sel','ok','bad','miss','show'));
-  const rootPos = c => [c.rpc, c.rpc + c.t, c.rpc + 7];
+  const rootPos = c => [c.rpc, c.rpc + c.t, c.rpc + c.t + (c.t2 ?? 7 - c.t)];
 
   function newRound(){
     if (S.mode === 'prog') { clearTimeout(timer); renderProg(); return; }
@@ -526,6 +597,20 @@ button{-webkit-user-select:none; user-select:none}
       big.innerHTML = nnH(...cur.sp);
       sub.textContent = 'Touche cette note sur le clavier';
       setQ('note');
+    } else if (S.mode === 'deg') {
+      const k = +id.slice(1);
+      const kr = S.degKey === 'all' ? ROOTS.M[Math.random() * 12 | 0] : ROOTS.M[0];
+      Object.assign(cur, degChord(kr, k));
+      if (degAnswer()) {
+        big.innerHTML = labelH(cur);
+        sub.innerHTML = `En ${keyNameH(kr)}, quel degré${NB}?`;
+        setQ('note');
+        $('degans').querySelectorAll('button').forEach(b => b.classList.remove('ok','bad'));
+      } else {
+        big.textContent = ROMAN[k];
+        sub.innerHTML = `Degré ${ROMAN[k]} en ${keyNameH(kr)}, joue l’accord`;
+        setQ(cur.q);
+      }
     } else {
       Object.assign(cur, chord(id[0], +id.slice(1)));
       if (S.mode === 'build') {
@@ -547,11 +632,12 @@ button{-webkit-user-select:none; user-select:none}
     $('giveup').hidden = false;
     $('replay').hidden = S.mode !== 'name';
     t0 = performance.now();
+    renderDegRow();
   }
 
   function onKey(k){
     if (S.mode === 'song') { songKey(k); return; }
-    if (S.mode === 'name' || phase !== 'ask') { play([k]); return; }
+    if (S.mode === 'name' || degAnswer() || phase !== 'ask') { play([k]); return; }
     if (S.mode === 'note') { play([k]); evalNote(k); return; }
     const i = sel.indexOf(k);
     if (i >= 0) { sel.splice(i, 1); keyEls[k].classList.remove('sel'); return; }
@@ -568,6 +654,7 @@ button{-webkit-user-select:none; user-select:none}
     const sorted = [...sel].sort((a, b) => a - b);
     if (ok) {
       let msg = `<strong class="good">Juste.</strong> ${labelH(cur)}${NB}: ${notesTxt(cur)}.`;
+      if (S.mode === 'deg') msg += ` Degré ${ROMAN[cur.deg]} de ${keyNameH(cur.key)}.`;
       const low = (lowPc === undefined) ? sorted[0] % 12 : lowPc;
       if (low !== cur.rpc) msg += ` C’est un renversement${NB}: en position fondamentale, ${nnH(...cur.notes[0])} est la note la plus grave.`;
       if (!fromMidi) setTimeout(() => play(sorted), 160);
@@ -621,7 +708,8 @@ button{-webkit-user-select:none; user-select:none}
       return;
     }
     if (phase !== 'ask') return;
-    if (S.mode === 'build') evalBuild(true);
+    if (S.mode === 'build' || (S.mode === 'deg' && !degAnswer())) evalBuild(true);
+    else if (S.mode === 'deg') evalDeg(null, true);
     else if (S.mode === 'name') evalName(true);
     else evalNote(null, true);
   }
@@ -636,7 +724,7 @@ button{-webkit-user-select:none; user-select:none}
     $('fb').innerHTML = msg + (ok ? ` <span class="time">${fmt(ms / 1000)}${NB}s</span>` : '');
     $('giveup').hidden = true;
     $('replay').hidden = false;
-    renderStats(); renderGrid();
+    renderStats(); renderGrid(); renderDegRow();
     if (ok) timer = setTimeout(newRound, S.mode === 'note' ? 700 : 1100);
     else { $('next').hidden = false; $('next').focus({ preventScroll:true }); }
   }
@@ -688,7 +776,7 @@ button{-webkit-user-select:none; user-select:none}
   }
   function midiNoteOn(m){
     const k = keyOf(m);
-    if (phase !== 'ask' || S.mode === 'name') { flash(k); return; }
+    if (phase !== 'ask' || S.mode === 'name' || degAnswer()) { flash(k); return; }
     if (S.mode === 'note') { fromMidi = true; evalNote(k); return; }
     held.add(m);
     keyEls[k].classList.add('sel');
@@ -715,6 +803,9 @@ button{-webkit-user-select:none; user-select:none}
   /* ---------- morceau ---------- */
   // Grilles d'accords : 'M0' = Do majeur, 'm9' = La mineur (indices de ROOTS)
   const SONGS = {
+    p1564: { title:'Suite I – V – vi – IV (Do majeur)', sections:[
+      ['I · V · vi · IV', ['M0','M7','m9','M5']]
+    ]},
     letitbe: { title:'Let It Be (The Beatles)', sections:[
       ['Couplet', ['M0','M7','m9','M5','M0','M7','M5','M0']],
       ['Refrain', ['m9','M7','M5','M0','M0','M7','M5','M0']]
@@ -732,8 +823,8 @@ button{-webkit-user-select:none; user-select:none}
   const struckN = new Set();
   const PAT = () => (S.rhythm || 'GD-D').split('-');
   const chordOf = id => chord(id[0], +id.slice(1));
-  const enLabel = c => LET.en[c.notes[0][0]] + ACC[c.notes[0][1]] + (c.q === 'm' ? 'm' : '');
-  const frFull = c => LET.fr[c.notes[0][0]] + ACC[c.notes[0][1]] + (c.q === 'M' ? ' majeur' : ' mineur');
+  const enLabel = c => LET.en[c.notes[0][0]] + ACC[c.notes[0][1]] + qSuf(c);
+  const frFull = c => LET.fr[c.notes[0][0]] + ACC[c.notes[0][1]] + (c.q === 'M' ? ' majeur' : c.q === 'd' ? ' diminué' : ' mineur');
   const otherName = c => S.notation === 'fr' ? enLabel(c) : frFull(c);
   const tKey = (a, b) => a + '>' + b;
   setSong(S.song);
@@ -902,11 +993,12 @@ button{-webkit-user-select:none; user-select:none}
   // Le sommaire du cours n'est PAS dans cette page publique : il est importé une fois
   // sur l'appareil et gardé en local (DB.programme). Ici, seulement les exercices liés
   // à chaque leçon (par identifiant de page) et les leçons déjà intégrées.
-  const READY = new Set([1841862, 2071312, 2071313, 2071314, 2071315, 2071316, 2071317]);
+  const READY = new Set([1841862, 2071312, 2071313, 2071314, 2071315, 2071316, 2071317, 4397784]);
   const EX = {
     2071314: [['note','Trouver la note']],
     2071315: [['build','Jouer l’accord'], ['name','Nommer l’accord']],
-    2071316: [['song:letitbe','Jouer la grille']]
+    2071316: [['song:letitbe','Jouer la grille']],
+    4397784: [['deg:play','Degré → accord'], ['deg:name','Accord → degré'], ['song:p1564','Suite I – V – vi – IV']]
   };
   const COURSE_URL = (mid, id) => `${DB.courseBase || ''}?idmodule=${mid}&idpage=${id}`;
 
@@ -940,8 +1032,9 @@ button{-webkit-user-select:none; user-select:none}
   DB.done = DB.done || {};
 
   function openExercise(ex){
-    const [mode, song] = ex.split(':');
-    if (song) setSong(song);
+    const [mode, arg] = ex.split(':');
+    if (mode === 'song' && arg) setSong(arg);
+    if (mode === 'deg' && arg) S.degDir = arg;
     S.mode = mode; save();
     renderSettings(); updateLabels(); renderGrid(); renderStats();
     forced = null; cur = null; newRound();
@@ -975,7 +1068,7 @@ button{-webkit-user-select:none; user-select:none}
         const q = document.createElement('div'); q.className = 'mod';
         q.innerHTML = '<h2>Exercices</h2><div class="lesson"><span></span><div class="ex"></div></div>';
         const ex = q.querySelector('.ex');
-        [['note','Trouver la note'],['build','Jouer l’accord'],['name','Nommer l’accord'],['song:letitbe','Let It Be']].forEach(([k, lab]) => {
+        [['note','Trouver la note'],['build','Jouer l’accord'],['name','Nommer l’accord'],['deg:play','Degrés'],['song:letitbe','Let It Be']].forEach(([k, lab]) => {
           const b = document.createElement('button'); b.type = 'button'; b.textContent = lab;
           b.addEventListener('click', () => openExercise(k)); ex.appendChild(b);
         });
@@ -1045,7 +1138,11 @@ button{-webkit-user-select:none; user-select:none}
     if (S.mode === 'song') { renderTransitions(); return; }
     const T = DB.stats[S.mode];
     const active = new Set(itemsFor());
-    const rows = S.mode === 'note'
+    const C0 = ROOTS.M[0];
+    const rows = S.mode === 'deg'
+      ? [[S.degKey === 'all' ? 'Degrés (toutes tonalités majeures)' : 'Degrés en Do majeur', ROMAN.map((r, k) => ({ id:'d' + k,
+          txt: S.degKey === 'all' ? r : `${r} · ${label(degChord(C0, k))}`, alt: S.degKey === 'all' ? '' : labelFr(degChord(C0, k)), q:DEG_Q[k] === 'd' ? 'note' : DEG_Q[k] }))]]
+      : S.mode === 'note'
       ? [['Notes', [...Array(12).keys()].map(p => ({ id:'n' + p, txt:spellings(p).map(s => nn(...s)).join('/'), alt:spellings(p).map(s => nnFr(...s)).join('/'), q:'note' }))]]
       : [['Majeurs','M'],['Mineurs','m']].map(([t, q]) => [t, [...Array(12).keys()].map(i => ({ id:q + i, txt:label(chord(q, i)), alt:labelFr(chord(q, i)), q }))]);
     for (const [title, cells] of rows) {
@@ -1082,8 +1179,9 @@ button{-webkit-user-select:none; user-select:none}
     prog:'Ton parcours, cours par cours. Coche un cours quand tu l’as vu ; « Prochain cours » indique où tu en es. Les boutons lancent les exercices liés à chaque cours.',
     build:'Le nom s’affiche, tu joues les 3 notes (dans l’ordre que tu veux, n’importe quelle octave). Toucher une note sélectionnée la retire.',
     name:'Trois touches s’allument : choisis la fondamentale, puis majeur ou mineur. Tu peux toucher le clavier pour écouter.',
+    deg:'Une tonalité majeure, c’est une gamme et ses 7 accords, numérotés I à vii°. Toujours dans cet ordre : I majeur, ii et iii mineurs, IV et V majeurs, vi mineur, vii° diminué. En Do majeur, ce sont les touches blanches : même forme de main, décalée d’une touche à chaque degré.',
     note:'Une note s’affiche, touche-la le plus vite possible. Les deux octaves sont acceptées.',
-    song:'Let It Be : joue la grille au rythme choisi. G/D = fondamentale main gauche + accord main droite ensemble, D = accord main droite seul ; l’accord suivant arrive après la dernière frappe. Sans piano connecté, la main gauche n’est pas vérifiée. Touche une case de la grille pour reprendre à cet endroit.'
+    song:'Joue la grille au rythme choisi. G/D = fondamentale main gauche + accord main droite ensemble, D = accord main droite seul ; l’accord suivant arrive après la dernière frappe. Sans piano connecté, la main gauche n’est pas vérifiée. Touche une case de la grille pour reprendre à cet endroit.'
   };
   const MT = {
     song:['Tes enchaînements', 'Temps moyen pour passer d’un accord au suivant, et part des passages réussis du premier coup. L’enchaînement le plus lent est celui à répéter en boucle, seul.'],
@@ -1092,10 +1190,15 @@ button{-webkit-user-select:none; user-select:none}
 
   function renderSettings(){
     document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', String(S[b.dataset.set]) === b.dataset.val ? 'true' : 'false'));
-    $('g-quality').hidden = S.mode === 'note' || S.mode === 'song';
+    $('g-quality').hidden = ['note', 'song', 'deg'].includes(S.mode);
+    $('g-dir').hidden = $('g-key').hidden = S.mode !== 'deg';
+    $('g-songsel').hidden = S.mode !== 'song';
+    $('songsel').innerHTML = Object.entries(SONGS).map(([id, s]) => `<button type="button" data-song="${id}" aria-pressed="${id === S.song}">${s.title.replace(/ \(.*\)$/, '')}</button>`).join('');
+    $('degans').hidden = !degAnswer();
+    if (S.mode !== 'deg') $('degrow').hidden = true;
     $('g-song').hidden = S.mode !== 'song';
     if (S.mode !== 'song') $('steps').hidden = true;
-    $('g-hint').hidden = S.mode !== 'song';
+    $('g-hint').hidden = S.mode !== 'song' && S.mode !== 'deg';
     $('chart').hidden = S.mode !== 'song';
     $('stage').classList.toggle('song', S.mode === 'song');
     const mt = MT[S.mode === 'song' ? 'song' : 'other'];
@@ -1121,6 +1224,12 @@ button{-webkit-user-select:none; user-select:none}
     if (key === 'notation' && phase === 'done') return;
     forced = null; cur = null; newRound();
   }));
+  $('songsel').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    setSong(b.dataset.song); save(); renderSettings(); renderGrid(); newRound();
+  });
+  buildDegAns();
+  $('degans').addEventListener('click', e => { const b = e.target.closest('button'); if (b) evalDeg(+b.dataset.k); });
   $('labels').addEventListener('change', e => { S.labels = e.target.checked; save(); updateLabels(); });
   $('sound').addEventListener('change', e => { S.sound = e.target.checked; save(); });
   $('next').addEventListener('click', newRound);

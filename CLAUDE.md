@@ -18,7 +18,10 @@ sur https://ohyriss.github.io/piano/ et utilisée surtout sur une Galaxy Tab S9 
   Clés : `note`, `build`, `name`, `song:<id>`.
 - `SONGS` : grilles d'accords des morceaux. Identifiants d'accords : `M<i>` / `m<i>` où `i`
   indexe `ROOTS.M` / `ROOTS.m` (ex. `M0` = Do, `M7` = Sol, `m9` = La mineur, `M5` = Fa).
-- Modes (onglets) : `prog`, `build` (jouer l'accord), `name` (nommer), `note` (trouver la note), `song` (morceau).
+- Modes (onglets) : `prog`, `build` (jouer l'accord), `name` (nommer), `deg` (degrés d'une tonalité majeure,
+  `S.degDir` = `play`|`name`, `S.degKey` = `C`|`all`), `note` (trouver la note), `song` (morceau, `S.song`).
+  Clés d'exercice : `deg:play`, `deg:name`, `song:<id>`.
+- Accords diminués : `q = 'd'`, affichés avec `°` (ex. `Si°`).
 - Rythmes du mode Morceau : `S.rhythm` (`D`, `GD`, `GD-D`, `GD-D-D-D`).
 - Stats et réglages : `localStorage` clé `accords-sans-reflechir-v1` (ne pas renommer : l'utilisatrice perdrait sa progression).
 
